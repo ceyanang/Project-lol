@@ -132,19 +132,17 @@ export default function Quiz({ profile, onBack, onSpeak, onFinish }: Props) {
                   ))}
               </div>
             )}
-            {!result.passed && (
-              <button
-                type="button"
-                className="btn btn-gold btn-wide"
-                onClick={() => {
-                  const g = result.plan.groups;
-                  setResult(null);
-                  setPlan(g.length > 1 ? familyQuiz(FAMILIES.find((f) => f.groups[0] === g[0])!.id, defaultRng) : rowQuiz(g[0], defaultRng));
-                }}
-              >
-                Try again
-              </button>
-            )}
+            <button
+              type="button"
+              className={`btn btn-wide ${result.passed ? 'btn-ghost' : 'btn-gold'}`}
+              onClick={() => {
+                const g = result.plan.groups;
+                setResult(null);
+                setPlan(g.length > 1 ? familyQuiz(FAMILIES.find((f) => f.groups[0] === g[0])!.id, defaultRng) : rowQuiz(g[0], defaultRng));
+              }}
+            >
+              {result.passed ? 'Redo quiz' : 'Try again'}
+            </button>
             <button type="button" className="btn btn-ghost btn-wide" onClick={() => setResult(null)}>
               {result.passed ? 'Nice!' : 'Back to quizzes'}
             </button>
