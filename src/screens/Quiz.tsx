@@ -28,6 +28,7 @@ const rowName = (id: string) => `${KANA_BY_ID[groupById(id).kana[0]].char} row`;
 export default function Quiz({ profile, onBack, onSpeak, onFinish }: Props) {
   const [plan, setPlan] = useState<QuizPlan | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const unlocked = new Set(profile.unlocked);
 
   function finish(results: boolean[]) {
@@ -99,13 +100,17 @@ export default function Quiz({ profile, onBack, onSpeak, onFinish }: Props) {
 
       {plan && (
         <TypingCheck
-          key={plan.title + plan.kana.join('')}
+          key={`${attempt}${plan.title}${plan.kana.join('')}`}
           kana={plan.kana}
           title={`Quiz: ${plan.title}`}
           onAnswer={(k) => onSpeak(KANA_BY_ID[k].char)}
           keyboardMode={profile.settings.keyboard}
           onDone={finish}
           onCancel={() => setPlan(null)}
+          onRestart={() => {
+            setAttempt((n) => n + 1);
+            setPlan(plan.groups.length > 1 ? familyQuiz(FAMILIES.find((f) => f.groups[0] === plan.groups[0])!.id, defaultRng) : rowQuiz(plan.groups[0], defaultRng));
+          }}
         />
       )}
 

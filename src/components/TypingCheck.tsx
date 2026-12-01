@@ -12,11 +12,13 @@ interface Props {
   onAnswer?: (kanaId: string, correct: boolean) => void;
   onDone: (results: boolean[]) => void;
   onCancel?: () => void;
+  /** If given, shows a button to start over mid-check. */
+  onRestart?: () => void;
   keyboardMode?: KeyboardMode;
 }
 
 /** Typed reading check: see a kana, type its romaji on the in-game keyboard, press Enter. */
-export default function TypingCheck({ kana, title, onAnswer, onDone, onCancel, keyboardMode = 'game' }: Props) {
+export default function TypingCheck({ kana, title, onAnswer, onDone, onCancel, onRestart, keyboardMode = 'game' }: Props) {
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
   const [results, setResults] = useState<boolean[]>([]);
@@ -78,6 +80,11 @@ export default function TypingCheck({ kana, title, onAnswer, onDone, onCancel, k
           status={verdict === 'ok' ? 'ok' : null}
           placeholder={verdict === 'bad' ? '⏎ to continue' : keyboardMode === 'phone' ? 'tap to type · Go submits' : 'type it…'}
         />
+        {onRestart && (
+          <button type="button" className="btn btn-ghost btn-wide" disabled={verdict === 'ok'} onClick={onRestart}>
+            ↻ Restart quiz
+          </button>
+        )}
         {!verdict && index === 0 && !typed && onCancel && (
           <button type="button" className="btn btn-ghost btn-wide" onClick={onCancel}>
             Cancel
